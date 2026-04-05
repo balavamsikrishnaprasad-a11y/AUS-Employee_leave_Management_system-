@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HRMS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <h2>Admin Dashboard</h2>
+            <ul class="nav-links">
+                <li><a href="#" class="active" onclick="showSection('dashboard')">Dashboard</a></li>
+                <li><a href="#" onclick="showSection('employees')">Employees</a></li>
+                <li><a href="#" onclick="showSection('leaves')">Leave Requests</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+        <div class="main-content">
+            <div class="header">
+                <h1 id="section-title">Dashboard Overview</h1>
+                <div class="user-info">
+                    Welcome, <span id="admin-name">Admin</span>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div id="dashboard-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Employees</h3>
+                        <p id="total-employees">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pending Leaves</h3>
+                        <p id="pending-leaves">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Approved Leaves</h3>
+                        <p id="approved-leaves">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employees Section -->
+            <div id="employees-section" style="display: none;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <h2>Employee List</h2>
+                    <button class="btn" style="width: auto; padding: 0.5rem 1rem;" onclick="openModal('employeeModal')">Add Employee</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Leave Balance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employees-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Leaves Section -->
+            <div id="leaves-section" style="display: none;">
+                <h2>All Leave Requests</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Dates</th>
+                                <th>Days</th>
+                                <th>Type</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaves-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Details Modal -->
+    <div id="leaveDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Leave Request Details</h2>
+                <span class="close" onclick="closeModal('leaveDetailsModal')">&times;</span>
+            </div>
+            <div id="leave-details-body" style="padding: 1rem;">
+                <p><strong>Employee:</strong> <span id="detail-employee"></span></p>
+                <p><strong>Start Date:</strong> <span id="detail-start"></span></p>
+                <p><strong>End Date:</strong> <span id="detail-end"></span></p>
+                <p><strong>Days:</strong> <span id="detail-days"></span></p>
+                <p><strong>Type:</strong> <span id="detail-type"></span></p>
+                <p><strong>Status:</strong> <span id="detail-status"></span></p>
+                <p><strong>Reason:</strong></p>
+                <div style="background: #f5f5f5; padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">
+                    <p id="detail-reason"></p>
+                </div>
+                <div id="detail-actions" style="display: flex; gap: 0.5rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Employee</h2>
+                <span class="close" onclick="closeModal('employeeModal')">&times;</span>
+            </div>
+            <form id="addEmployeeForm">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="emp-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="emp-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <input type="text" id="emp-dept" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="emp-pass" required>
+                </div>
+                <button type="submit" class="btn">Register Employee</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Employee Modal -->
+    <div id="editEmployeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Employee</h2>
+                <span class="close" onclick="closeModal('editEmployeeModal')">&times;</span>
+            </div>
+            <form id="editEmployeeForm">
+                <input type="hidden" id="edit-emp-id">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="edit-emp-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="edit-emp-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <input type="text" id="edit-emp-dept" required>
+                </div>
+                <div class="form-group">
+                    <label>Leave Balance</label>
+                    <input type="number" id="edit-emp-leave" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password (leave blank to keep current)</label>
+                    <input type="password" id="edit-emp-pass">
+                </div>
+                <button type="submit" class="btn">Update Employee</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
